@@ -1,6 +1,6 @@
 services:
   guildkit:
-    image: ghcr.io/OWNER/guildkit:latest
+    image: ghcr.io/ivanowgg/guildkit:latest
     build: .
     container_name: guildkit
     restart: unless-stopped

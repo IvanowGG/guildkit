@@ -92,7 +92,7 @@
       "name": "GitHub Repository",
       "description": "Where the installer downloads releases from.",
       "env_variable": "GITHUB_REPO",
-      "default_value": "OWNER/guildkit",
+      "default_value": "IvanowGG/guildkit",
       "user_viewable": true,
       "user_editable": false,
       "rules": "required|string|max:100",

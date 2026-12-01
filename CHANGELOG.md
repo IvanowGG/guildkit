@@ -22,5 +22,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-stage Docker image, `docker-compose.yml` with a data volume, Pterodactyl egg.
 - CI (lint, typecheck, tests, build on Linux and Windows, Docker build) and a release workflow publishing archives to GitHub Releases and images to GHCR.
 
-[Unreleased]: https://github.com/OWNER/guildkit/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/OWNER/guildkit/releases/tag/v1.0.0
+[Unreleased]: https://github.com/IvanowGG/guildkit/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/IvanowGG/guildkit/releases/tag/v1.0.0

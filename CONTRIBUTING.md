@@ -5,7 +5,7 @@ Thanks for helping out! Bug reports, feature ideas and pull requests are all wel
 ## Getting started
 
 ```bash
-git clone https://github.com/OWNER/guildkit.git && cd guildkit
+git clone https://github.com/IvanowGG/guildkit.git && cd guildkit
 npm ci
 npm test
 ```
