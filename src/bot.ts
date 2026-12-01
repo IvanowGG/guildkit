@@ -85,7 +85,8 @@ async function onReaction(
         messageId: full.message.id,
         emoji: { id: full.emoji.id, name: full.emoji.name },
         userId: user.id,
-        isBot: Boolean(user.bot),
+        // Skip bots, including our own reactions that seed a panel.
+        isBot: Boolean(user.bot) || user.id === reaction.client.user.id,
         guild: full.message.guild,
       },
       added,

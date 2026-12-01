@@ -79,6 +79,13 @@ describe('/roles command', () => {
     expect(panel).toMatchObject({ title: 'Pick your roles', channelId: channel.id, messageId: `msg-in-${channel.id}` });
   });
 
+  it('explains missing channel permissions when the panel cannot be posted', async () => {
+    channel.send.mockRejectedValueOnce(new Error('Missing Access'));
+    const interaction = await run('panel', 'create', { channels: { channel }, strings: { title: 'Roles' } });
+    expect(replyText(interaction.reply)).toContain("can't post in");
+    expect(env.ctx.panels.panelsForGuild(guild.id)).toHaveLength(0);
+  });
+
   it('adds a button role and re-renders the panel', async () => {
     const panel = await createPanel();
     const added = await run('add', 'button', { integers: { panel: panel.id }, roles: { role: GAMERS }, strings: { emoji: '🎮' } });

@@ -153,7 +153,13 @@ export const rolesCommand: SlashCommand = {
       const channel = interaction.options.getChannel('channel', true, [ChannelType.GuildText]);
       const title = interaction.options.getString('title', true);
       const description = interaction.options.getString('description');
-      const message = await channel.send(buildPanelMessage({ title, description }, []));
+      let message;
+      try {
+        message = await channel.send(buildPanelMessage({ title, description }, []));
+      } catch {
+        await interaction.reply(errorReply(`I can't post in <#${channel.id}>. Give me **View Channel**, **Send Messages** and **Embed Links** there.`));
+        return;
+      }
       const panel = ctx.panels.createPanel({ guildId: guild.id, channelId: channel.id, messageId: message.id, title, description });
       await interaction.reply(
         successReply(`Panel **#${panel.id}** posted in <#${channel.id}>. Add roles with \`/roles add button panel:${panel.id}\` or \`/roles add reaction panel:${panel.id}\`.`),
