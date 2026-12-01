@@ -30,7 +30,9 @@ jobs:
           cp -r dist assets scripts package.json package-lock.json .env.example README.md LICENSE CHANGELOG.md release/guildkit/
           tar -C release -czf "guildkit-${VERSION}.tar.gz" guildkit
           (cd release && zip -qr "../guildkit-${VERSION}.zip" guildkit)
-          sha256sum guildkit-${VERSION}.* > SHA256SUMS.txt
+          # Stable name so installers can use releases/latest/download/guildkit.tar.gz
+          cp "guildkit-${VERSION}.tar.gz" guildkit.tar.gz
+          sha256sum guildkit-${VERSION}.* guildkit.tar.gz > SHA256SUMS.txt
       - name: Extract changelog section
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -42,6 +44,7 @@ jobs:
           files: |
             guildkit-*.tar.gz
             guildkit-*.zip
+            guildkit.tar.gz
             SHA256SUMS.txt
 
   docker:

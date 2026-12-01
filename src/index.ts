@@ -4,6 +4,7 @@
  */
 import { createClient, deliverReminder, registerEvents } from './bot.js';
 import { buttonHandlers, commands } from './commands/index.js';
+import { registerCommands } from './commands/register.js';
 import { ConfigError, loadDotEnv, parseConfig } from './config.js';
 import { createContext } from './context.js';
 import { openDatabase } from './db/database.js';
@@ -47,6 +48,15 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason));
+
+  if (config.registerOnStart) {
+    try {
+      const count = await registerCommands(config);
+      logger.info(`Registered ${count} slash commands (${config.guildId ? `guild ${config.guildId}` : 'global'})`);
+    } catch (error) {
+      logger.error('Slash command registration failed; continuing with the existing commands', error);
+    }
+  }
 
   await client.login(config.token);
 }

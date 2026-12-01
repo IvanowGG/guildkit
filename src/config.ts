@@ -10,6 +10,8 @@ export interface BotConfig {
   guildId: string | undefined;
   databasePath: string;
   logLevel: LogLevel;
+  /** Register slash commands on every start (handy on Pterodactyl, where you can't run `npm run register`). */
+  registerOnStart: boolean;
 }
 
 export class ConfigError extends Error {
@@ -74,9 +76,15 @@ export function parseConfig(env: Env, options: ParseOptions = {}): BotConfig {
     issues.push(`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}, got "${rawLevel}".`);
   }
 
+  const rawRegister = (clean(env.REGISTER_COMMANDS_ON_START) ?? 'false').toLowerCase();
+  if (!['true', 'false', '1', '0', 'yes', 'no'].includes(rawRegister)) {
+    issues.push(`REGISTER_COMMANDS_ON_START must be true or false, got "${rawRegister}".`);
+  }
+  const registerOnStart = ['true', '1', 'yes'].includes(rawRegister);
+
   if (issues.length > 0) throw new ConfigError(issues);
 
-  return { token, clientId, guildId, databasePath, logLevel: rawLevel as LogLevel };
+  return { token, clientId, guildId, databasePath, logLevel: rawLevel as LogLevel, registerOnStart };
 }
 
 /** Load `.env` from the working directory if present. Real environment variables always win. */

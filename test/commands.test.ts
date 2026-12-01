@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { routeInteraction } from '../src/bot.js';
 import { buttonHandlers, commandPayloads, commands } from '../src/commands/index.js';
+import { registerCommands } from '../src/commands/register.js';
 import type { ButtonHandler, SlashCommand } from '../src/context.js';
 import { asAny, makeContext } from './helpers.js';
 
@@ -101,5 +102,20 @@ describe('routeInteraction', () => {
 
   it('exports every command module', () => {
     expect(commands).toHaveLength(10);
+  });
+});
+
+describe('registerCommands', () => {
+  it('PUTs every command to the global route', async () => {
+    const put = vi.fn(async (_route: string, options: { body: unknown }) => options.body);
+    const count = await registerCommands({ token: 't', clientId: '123456789012345678' }, { put });
+    expect(count).toBe(10);
+    expect(put).toHaveBeenCalledWith('/applications/123456789012345678/commands', { body: commandPayloads() });
+  });
+
+  it('uses the guild route when a guild is given', async () => {
+    const put = vi.fn(async (..._args: any[]) => []);
+    await registerCommands({ token: 't', clientId: '123456789012345678', guildId: '876543210987654321' }, { put });
+    expect(put.mock.calls[0]![0]).toBe('/applications/123456789012345678/guilds/876543210987654321/commands');
   });
 });

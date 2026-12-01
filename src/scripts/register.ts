@@ -6,8 +6,8 @@
  *   npm run register -- --dry-run  # print the JSON payload, no token needed
  */
 import { parseArgs } from 'node:util';
-import { REST, Routes } from 'discord.js';
 import { commandPayloads } from '../commands/index.js';
+import { registerCommands } from '../commands/register.js';
 import { ConfigError, loadDotEnv, parseConfig } from '../config.js';
 
 const { values } = parseArgs({
@@ -41,7 +41,5 @@ if (dryRun) {
   process.exit(0);
 }
 
-const rest = new REST().setToken(config.token);
-const route = guildId ? Routes.applicationGuildCommands(config.clientId, guildId) : Routes.applicationCommands(config.clientId);
-const result = (await rest.put(route, { body: payloads })) as unknown[];
-console.log(`Registered ${result.length} commands (${scope}).${guildId ? '' : ' Global command updates can take a few minutes to show up in clients.'}`);
+const count = await registerCommands({ token: config.token, clientId: config.clientId, guildId });
+console.log(`Registered ${count} commands (${scope}).${guildId ? '' : ' Global command updates can take a few minutes to show up in clients.'}`);

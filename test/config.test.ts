@@ -17,6 +17,7 @@ describe('parseConfig', () => {
       guildId: undefined,
       databasePath: DEFAULT_DATABASE_PATH,
       logLevel: 'info',
+      registerOnStart: false,
     });
   });
 
@@ -47,6 +48,13 @@ describe('parseConfig', () => {
       expect(issues.join('\n')).toMatch(/DISCORD_GUILD_ID/);
       expect(issues.join('\n')).toMatch(/LOG_LEVEL/);
     }
+  });
+
+  it('parses REGISTER_COMMANDS_ON_START as a boolean', () => {
+    const env = { DISCORD_TOKEN: FAKE_TOKEN, DISCORD_CLIENT_ID: CLIENT_ID };
+    expect(parseConfig({ ...env, REGISTER_COMMANDS_ON_START: 'true' }).registerOnStart).toBe(true);
+    expect(parseConfig({ ...env, REGISTER_COMMANDS_ON_START: '0' }).registerOnStart).toBe(false);
+    expect(() => parseConfig({ ...env, REGISTER_COMMANDS_ON_START: 'maybe' })).toThrow(/REGISTER_COMMANDS_ON_START/);
   });
 
   it('requires token and client id by default', () => {
