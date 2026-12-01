@@ -280,7 +280,7 @@ src/
 │   ├── roles/               # panels.ts (repo), commands.ts (panel commands, buttons, reactions)
 │   ├── polls/               # polls.ts (repo + voting rules), service.ts (close timers), commands.ts
 │   └── reminders/           # reminders.ts (repo + service), commands.ts
-├── lib/                     # duration parsing, keyed timer scheduler, logger, embeds, invite URL
+├── lib/                     # duration parsing, keyed timer scheduler, shutdown, logger, embeds, invite URL
 └── scripts/                 # register.ts, preview-card.ts
 scripts/setup.mjs            # interactive .env writer (plain JS, runs before any build)
 assets/fonts/                # Poppins (OFL) for consistent card rendering
