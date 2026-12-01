@@ -36,7 +36,7 @@ jobs:
       - name: Extract changelog section
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          awk -v v="$VERSION" '/^## \[/{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > RELEASE_NOTES.md
+          awk -v v="$VERSION" '/^## \[/{p = index($0, "[" v "]") > 0; next} /^\[[^]]+\]: /{p = 0} p' CHANGELOG.md > RELEASE_NOTES.md
           test -s RELEASE_NOTES.md || echo "See CHANGELOG.md" > RELEASE_NOTES.md
       - uses: softprops/action-gh-release@v2
         with:
