@@ -312,6 +312,7 @@ The tests never connect to Discord. Interactions, members, guilds and channels a
 - welcome card rendering (valid PNG, correct size, avatar pixels actually drawn) and the welcome flow
 - role panel commands, button toggling and reaction roles
 - config validation, `.env` loading, the setup script and the command registry (Discord limits)
+- graceful shutdown ordering (timers -> gateway -> database), also checked for real with `docker stop`
 
 CI runs lint, typecheck, tests, build and a register dry run on Ubuntu and Windows, plus a Docker build. Pushing a `v*` tag creates a GitHub Release with archives and publishes a multi-arch image to GHCR.
 
