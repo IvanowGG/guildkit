@@ -1,0 +1,29 @@
+# dependencies & build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# runtime data
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# editor / agent files
+.claude/
+CLAUDE.md
+AGENTS.md
+.iway/
+*.skill
+skills/
+.cursor/
+.vscode/
+.idea/
+*.log

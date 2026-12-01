@@ -1,0 +1,50 @@
+{
+  "name": "guildkit",
+  "version": "1.0.0",
+  "description": "A self-hosted Discord utility bot: moderation with case logs, welcome image cards, button/reaction roles, polls and reminders.",
+  "type": "module",
+  "main": "dist/index.js",
+  "license": "MIT",
+  "author": "Ivailo Ivanov",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "setup": "node scripts/setup.mjs",
+    "register": "node dist/scripts/register.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "card:preview": "node dist/scripts/preview-card.js"
+  },
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "discord.js",
+    "moderation",
+    "welcome",
+    "reaction-roles",
+    "polls",
+    "reminders",
+    "sqlite",
+    "pterodactyl"
+  ],
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.28.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.19.4",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
