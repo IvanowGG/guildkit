@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-export type ModAction = 'warn' | 'timeout' | 'kick' | 'ban';
+export type ModAction = 'warn' | 'timeout' | 'kick' | 'ban' | 'untimeout' | 'unban';
 
 export interface ModCase {
   id: number;

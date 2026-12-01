@@ -1,6 +1,15 @@
 import { PermissionFlagsBits } from 'discord.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { banCommand, kickCommand, modlogCommand, timeoutCommand, warnCommand, warningsCommand } from '../src/features/moderation/commands.js';
+import {
+  banCommand,
+  kickCommand,
+  modlogCommand,
+  timeoutCommand,
+  unbanCommand,
+  untimeoutCommand,
+  warnCommand,
+  warningsCommand,
+} from '../src/features/moderation/commands.js';
 import { checkModeration } from '../src/features/moderation/permissions.js';
 import type { ModerationCheckInput } from '../src/features/moderation/permissions.js';
 import {
@@ -84,6 +93,15 @@ describe('checkModeration', () => {
     ban.actor.permissions = perms(BanMembers);
     ban.bot.permissions = perms(BanMembers);
     expect(checkModeration({ ...ban, target: null })).toEqual({ ok: true });
+  });
+
+  it('treats unban as valid only for non-members and skips the role hierarchy', () => {
+    const input = base();
+    input.action = 'unban';
+    input.actor.permissions = perms(BanMembers);
+    input.bot.permissions = perms(BanMembers);
+    expect(checkModeration({ ...input, target: null })).toEqual({ ok: true });
+    expect(checkModeration(input)).toMatchObject({ ok: false, reason: expect.stringContaining('not banned') });
   });
 
   it('refuses to time out administrators', () => {
@@ -206,6 +224,35 @@ describe('moderation commands', () => {
     expect(env.ctx.cases.activeWarningCount(guild.id, target.id)).toBe(0);
     expect(env.ctx.cases.forTarget(guild.id, target.id)).toHaveLength(1);
     expect(env.ctx.cases.forTarget(guild.id, target.id, { includeCleared: true })).toHaveLength(3);
+  });
+
+  it('/untimeout lifts an active timeout and records a case', async () => {
+    target.timedOutUntil = NOW + 3_600_000;
+    const interaction = await run(untimeoutCommand, { strings: { reason: 'apologised' } });
+    expect(target.timeout).toHaveBeenCalledWith(null, 'mod: apologised');
+    expect(env.ctx.cases.forTarget(guild.id, target.id)[0]).toMatchObject({ action: 'untimeout', reason: 'apologised' });
+    expect(replyText(interaction.editReply)).toContain('timeout removed');
+  });
+
+  it('/untimeout refuses members who are not timed out', async () => {
+    const interaction = await run(untimeoutCommand);
+    expect(replyText(interaction.reply)).toContain('is not timed out');
+    expect(target.timeout).not.toHaveBeenCalled();
+  });
+
+  it('/unban lifts an existing ban without DMing', async () => {
+    guild = makeGuild({ me, channels: [logChannel], bannedIds: [target.id] });
+    const interaction = await run(unbanCommand, { members: { user: null } });
+    expect(guild.members.unban).toHaveBeenCalledWith(target.id, 'mod: spamming links');
+    expect(target.user.send).not.toHaveBeenCalled();
+    expect(env.ctx.cases.forTarget(guild.id, target.id)[0]!.action).toBe('unban');
+    expect(replyText(interaction.editReply)).toContain('unbanned');
+  });
+
+  it('/unban reports users who are not banned', async () => {
+    const interaction = await run(unbanCommand, { members: { user: null } });
+    expect(replyText(interaction.reply)).toContain('is not banned');
+    expect(guild.members.unban).not.toHaveBeenCalled();
   });
 
   it('/modlog set and disable persist the channel', async () => {

@@ -17,7 +17,7 @@ function walk(options: Option[] | undefined, visit: (o: Option) => void) {
 describe('command registry', () => {
   it('registers the expected commands with unique names', () => {
     const names = commandPayloads().map((p) => p.name);
-    expect(names).toEqual(['warn', 'timeout', 'kick', 'ban', 'warnings', 'modlog', 'welcome', 'roles', 'poll', 'remind']);
+    expect(names).toEqual(['warn', 'timeout', 'untimeout', 'kick', 'ban', 'unban', 'warnings', 'modlog', 'welcome', 'roles', 'poll', 'remind']);
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -101,7 +101,7 @@ describe('routeInteraction', () => {
   });
 
   it('exports every command module', () => {
-    expect(commands).toHaveLength(10);
+    expect(commands).toHaveLength(12);
   });
 });
 
@@ -109,7 +109,7 @@ describe('registerCommands', () => {
   it('PUTs every command to the global route', async () => {
     const put = vi.fn(async (_route: string, options: { body: unknown }) => options.body);
     const count = await registerCommands({ token: 't', clientId: '123456789012345678' }, { put });
-    expect(count).toBe(10);
+    expect(count).toBe(12);
     expect(put).toHaveBeenCalledWith('/applications/123456789012345678/commands', { body: commandPayloads() });
   });
 

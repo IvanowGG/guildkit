@@ -63,6 +63,10 @@ export function makeMember(init: FakeMemberInit) {
       remove: vi.fn(async (roleId: string) => void roleIds.delete(roleId)),
     },
     permissions: perms(...(init.permissions ?? [])),
+    timedOutUntil: null as number | null,
+    isCommunicationDisabled(): boolean {
+      return this.timedOutUntil !== null && this.timedOutUntil > Date.now();
+    },
     timeout: vi.fn(async (..._args: any[]) => ({})),
     kick: vi.fn(async (..._args: any[]) => ({})),
     displayAvatarURL: user.displayAvatarURL,
@@ -88,7 +92,7 @@ export function makeTextChannel(id: string) {
   return channel;
 }
 
-export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember; members?: FakeMember[]; channels?: ReturnType<typeof makeTextChannel>[]; roles?: Record<string, { id: string; position: number; managed?: boolean; name?: string }> }) {
+export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember; members?: FakeMember[]; bannedIds?: string[]; channels?: ReturnType<typeof makeTextChannel>[]; roles?: Record<string, { id: string; position: number; managed?: boolean; name?: string }> }) {
   const channels = new Map((init.channels ?? []).map((c) => [c.id, c]));
   const roles = new Map(Object.entries(init.roles ?? {}));
   return {
@@ -99,6 +103,7 @@ export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember;
     members: {
       me: init.me,
       ban: vi.fn(async (..._args: any[]) => ({})),
+      unban: vi.fn(async (..._args: any[]) => ({})),
       fetch: vi.fn(async (id: string) => {
         const found = (init.members ?? []).find((m) => m.id === id);
         if (!found) throw new Error('Unknown Member');
@@ -106,6 +111,12 @@ export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember;
       }),
     },
     channels: { fetch: vi.fn(async (id: string) => channels.get(id) ?? null) },
+    bans: {
+      fetch: vi.fn(async (userId: string) => {
+        if (!(init.bannedIds ?? []).includes(userId)) throw new Error('Unknown Ban');
+        return { user: { id: userId } };
+      }),
+    },
     roles: { cache: { get: (id: string) => roles.get(id) }, fetch: vi.fn(async (id: string) => roles.get(id) ?? null) },
   };
 }

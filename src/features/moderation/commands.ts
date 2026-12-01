@@ -18,6 +18,8 @@ const ACTION_STYLE: Record<ModAction, { color: number; title: string; emoji: str
   timeout: { color: COLORS.info, title: 'Timed out', emoji: '⏱️' },
   kick: { color: 0xe67e22, title: 'Kicked', emoji: '👢' },
   ban: { color: COLORS.danger, title: 'Banned', emoji: '🔨' },
+  untimeout: { color: COLORS.success, title: 'Timeout removed', emoji: '🔊' },
+  unban: { color: COLORS.success, title: 'Unbanned', emoji: '🕊️' },
 };
 
 export function caseEmbed(modCase: ModCase): EmbedBuilder {
@@ -111,19 +113,36 @@ export async function moderate(
     return null;
   }
 
+  if (action === 'untimeout' && !target?.isCommunicationDisabled()) {
+    await interaction.reply(errorReply(`**${user.tag}** is not timed out.`));
+    return null;
+  }
+  if (action === 'unban') {
+    const banned = await guild.bans.fetch(user.id).then(
+      () => true,
+      () => false,
+    );
+    if (!banned) {
+      await interaction.reply(errorReply(`**${user.tag}** is not banned.`));
+      return null;
+    }
+  }
+
   // DM + action + mod log can take longer than Discord's 3-second reply window.
   await interaction.deferReply();
   const auditReason = `${interaction.user.tag}: ${reason}`.slice(0, 512);
 
   // DM before kicking/banning: afterwards we may no longer share a server with them.
-  const dmSent = await notifyTarget(user, guild.name, action, reason, options.durationMs);
+  // Unbanned users usually share no server with the bot, so don't even try.
+  const dmSent = action === 'unban' ? true : await notifyTarget(user, guild.name, action, reason, options.durationMs);
 
   try {
     if (action === 'timeout') await target!.timeout(options.durationMs!, auditReason);
     else if (action === 'kick') await target!.kick(auditReason);
     else if (action === 'ban') {
       await guild.members.ban(user.id, { reason: auditReason, deleteMessageSeconds: options.deleteMessageSeconds ?? 0 });
-    }
+    } else if (action === 'untimeout') await target!.timeout(null, auditReason);
+    else if (action === 'unban') await guild.members.unban(user.id, auditReason);
   } catch (error) {
     ctx.logger.error(`Failed to ${action} ${user.id} in ${guild.id}`, error);
     await interaction.editReply({ embeds: errorReply(`Discord rejected the ${action}. Check my permissions and role position.`).embeds });
@@ -233,6 +252,32 @@ export const banCommand: SlashCommand = {
   },
 };
 
+export const untimeoutCommand: SlashCommand = {
+  data: new SlashCommandBuilder()
+    .setName('untimeout')
+    .setDescription("Remove a member's timeout early")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+    .setContexts(InteractionContextType.Guild)
+    .addUserOption(userOption('remove the timeout of'))
+    .addStringOption(reasonOption),
+  async execute(interaction, ctx) {
+    await moderate(interaction, ctx, 'untimeout');
+  },
+};
+
+export const unbanCommand: SlashCommand = {
+  data: new SlashCommandBuilder()
+    .setName('unban')
+    .setDescription('Lift a ban (pass the user ID if they are not in your member list)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
+    .setContexts(InteractionContextType.Guild)
+    .addUserOption((o) => o.setName('user').setDescription('User (or user ID) to unban').setRequired(true))
+    .addStringOption(reasonOption),
+  async execute(interaction, ctx) {
+    await moderate(interaction, ctx, 'unban');
+  },
+};
+
 export const warningsCommand: SlashCommand = {
   data: new SlashCommandBuilder()
     .setName('warnings')
@@ -322,4 +367,13 @@ export const modlogCommand: SlashCommand = {
   },
 };
 
-export const moderationCommands = [warnCommand, timeoutCommand, kickCommand, banCommand, warningsCommand, modlogCommand];
+export const moderationCommands = [
+  warnCommand,
+  timeoutCommand,
+  untimeoutCommand,
+  kickCommand,
+  banCommand,
+  unbanCommand,
+  warningsCommand,
+  modlogCommand,
+];

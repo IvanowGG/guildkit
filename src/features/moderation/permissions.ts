@@ -26,6 +26,8 @@ export const REQUIRED_PERMISSION: Record<ModAction, bigint> = {
   timeout: PermissionFlagsBits.ModerateMembers,
   kick: PermissionFlagsBits.KickMembers,
   ban: PermissionFlagsBits.BanMembers,
+  untimeout: PermissionFlagsBits.ModerateMembers,
+  unban: PermissionFlagsBits.BanMembers,
 };
 
 const PERMISSION_NAME: Record<ModAction, string> = {
@@ -33,11 +35,27 @@ const PERMISSION_NAME: Record<ModAction, string> = {
   timeout: 'Moderate Members',
   kick: 'Kick Members',
   ban: 'Ban Members',
+  untimeout: 'Moderate Members',
+  unban: 'Ban Members',
 };
 
-const VERB: Record<ModAction, string> = { warn: 'warn', timeout: 'time out', kick: 'kick', ban: 'ban' };
+const VERB: Record<ModAction, string> = {
+  warn: 'warn',
+  timeout: 'time out',
+  kick: 'kick',
+  ban: 'ban',
+  untimeout: 'remove the timeout of',
+  unban: 'unban',
+};
 
-const PAST: Record<ModAction, string> = { warn: 'warned', timeout: 'timed out', kick: 'kicked', ban: 'banned' };
+const PAST: Record<ModAction, string> = {
+  warn: 'warned',
+  timeout: 'timed out',
+  kick: 'kicked',
+  ban: 'banned',
+  untimeout: 'timed out',
+  unban: 'banned',
+};
 
 const fail = (reason: string): CheckResult => ({ ok: false, reason });
 
@@ -61,6 +79,10 @@ export function checkModeration(input: ModerationCheckInput): CheckResult {
   if (targetUserId === bot.id) return fail(`I can't ${verb} myself.`);
   if (targetUserId === guildOwnerId) return fail(`The server owner can't be ${PAST[action]}.`);
 
+  if (action === 'unban') {
+    // Banned users are never members, and unbanning does not involve the role hierarchy.
+    return target ? fail('That user is a member of this server, so they are not banned.') : { ok: true };
+  }
   if (!target) {
     // Only bans work on users who already left (pre-emptive ban by ID).
     return action === 'ban' ? { ok: true } : fail('That user is not a member of this server.');

@@ -88,6 +88,27 @@ export const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX idx_reminders_pending ON reminders (delivered, due_at);
   `,
+  // 2: allow 'untimeout' and 'unban' cases. SQLite can't alter a CHECK constraint, so rebuild the table.
+  `
+  CREATE TABLE mod_cases_v2 (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id      TEXT NOT NULL,
+    case_number   INTEGER NOT NULL,
+    action        TEXT NOT NULL CHECK (action IN ('warn', 'timeout', 'kick', 'ban', 'untimeout', 'unban')),
+    target_id     TEXT NOT NULL,
+    target_tag    TEXT NOT NULL,
+    moderator_id  TEXT NOT NULL,
+    reason        TEXT NOT NULL,
+    duration_ms   INTEGER,
+    created_at    INTEGER NOT NULL,
+    cleared       INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (guild_id, case_number)
+  );
+  INSERT INTO mod_cases_v2 SELECT * FROM mod_cases;
+  DROP TABLE mod_cases;
+  ALTER TABLE mod_cases_v2 RENAME TO mod_cases;
+  CREATE INDEX idx_mod_cases_target ON mod_cases (guild_id, target_id);
+  `,
 ];
 
 export function migrate(db: DatabaseSync): number {
