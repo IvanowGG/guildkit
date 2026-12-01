@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Moderation: `/warn`, `/timeout`, `/kick`, `/ban` with permission and role-hierarchy checks for both the moderator and the bot, DM notifications and per-server numbered cases stored in SQLite.
+- Moderation: `/warn`, `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban` with permission and role-hierarchy checks for both the moderator and the bot, DM notifications and per-server numbered cases stored in SQLite.
 - `/warnings list|clear` (clearing keeps the audit history) and `/modlog set|disable` with colour-coded case embeds.
 - Welcome cards rendered with `@napi-rs/canvas`: avatar (or initial), username, server, member count on a configurable gradient; `/welcome setup|test|disable` and a message template with `{user}`, `{username}`, `{server}`, `{count}`.
 - Role panels with toggle buttons and reaction roles: `/roles panel create|list|delete`, `/roles add button|reaction`, `/roles remove`.

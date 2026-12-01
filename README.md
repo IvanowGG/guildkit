@@ -42,7 +42,7 @@ One SQLite file, no native build steps, one `node dist/index.js` to run it on a 
 
 | | |
 |---|---|
-| 🛡️ **Moderation** | `/warn`, `/timeout`, `/kick`, `/ban` and `/warnings list\|clear`. Every action checks the moderator's permission **and** the role hierarchy for both the moderator and the bot, DMs the member, and is stored as a numbered case (`#1`, `#2`, ...) per server. |
+| 🛡️ **Moderation** | `/warn`, `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban` and `/warnings list\|clear`. Every action checks the moderator's permission **and** the role hierarchy for both the moderator and the bot, DMs the member, and is stored as a numbered case (`#1`, `#2`, ...) per server. |
 | 📜 **Mod log** | `/modlog set #channel` posts each case as a colour-coded embed: action, member, moderator, duration, reason. |
 | 👋 **Welcome cards** | Generated PNG cards with the member's avatar, name, server and member count on a configurable gradient. Message template with `{user}`, `{username}`, `{server}`, `{count}`. `/welcome setup\|test\|disable`. |
 | 🎭 **Role panels** | Self-assignable roles with **buttons** (toggle on click) and/or **reactions** (react to get, unreact to remove). Panels survive restarts. Roles above the bot or managed by integrations are refused up front. |
@@ -178,8 +178,10 @@ All commands are slash commands. Moderation and configuration commands are hidde
 |---|---|---|
 | `/warn user reason` | Moderate Members | `/warn user:@spammer reason:Posting invite links` |
 | `/timeout user duration reason` | Moderate Members | `/timeout user:@spammer duration:1h30m reason:Cool down` |
+| `/untimeout user reason` | Moderate Members | Lifts an active timeout early |
 | `/kick user reason` | Kick Members | `/kick user:@raider reason:Raid` |
 | `/ban user reason delete_messages` | Ban Members | `/ban user:@raider delete_messages:Previous 24 hours` (works on users who already left) |
+| `/unban user reason` | Ban Members | `/unban user:123456789012345678 reason:Appeal accepted` (paste the ID if they are not in your member list) |
 | `/warnings list user` | Moderate Members | Shows the member's cases, newest first |
 | `/warnings clear user` | Moderate Members | Clears active warnings; the history is kept for audit |
 | `/modlog set channel` / `/modlog disable` | Manage Server | `/modlog set channel:#mod-log` |
@@ -303,6 +305,7 @@ npm test             # Vitest
 The tests never connect to Discord. Interactions, members, guilds and channels are plain objects with `vi.fn()` methods ([`test/helpers.ts`](test/helpers.ts)), each test gets its own in-memory SQLite database, and timers use Vitest's fake clock. Covered:
 
 - duration parsing and formatting
+- migrations: fresh databases, upgrading a v1 database with existing cases, rollback on failure
 - moderation permission + role-hierarchy rules and the full command flow: DB records, DMs, mod-log embeds, failure paths
 - poll voting (one vote per user, move, withdraw, closed polls), rendering and auto-close
 - reminder scheduling, delivery, cancellation and rescheduling after a simulated restart
