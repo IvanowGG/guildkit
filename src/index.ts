@@ -9,6 +9,7 @@ import { ConfigError, loadDotEnv, parseConfig } from './config.js';
 import { createContext } from './context.js';
 import { openDatabase } from './db/database.js';
 import { createLogger } from './lib/logger.js';
+import { createShutdown } from './lib/shutdown.js';
 
 async function main(): Promise<void> {
   loadDotEnv();
@@ -31,20 +32,13 @@ async function main(): Promise<void> {
   const ctx = createContext(db, { logger, deliverReminder: (reminder) => deliverReminder(client, reminder) });
   registerEvents(client, ctx, commands, buttonHandlers);
 
-  let shuttingDown = false;
-  const shutdown = async (signal: string) => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    logger.info(`${signal} received, shutting down`);
-    ctx.scheduler.clear();
-    try {
-      await client.destroy();
-    } finally {
-      db.close();
-      logger.info('Bye');
-      process.exit(0);
-    }
-  };
+  const shutdown = createShutdown({
+    logger,
+    stopTimers: () => ctx.scheduler.clear(),
+    disconnect: () => client.destroy(),
+    closeDatabase: () => db.close(),
+    exit: (code) => process.exit(code),
+  });
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason));
@@ -68,6 +62,8 @@ main().catch((error: unknown) => {
       'Discord rejected the gateway intents. Enable "Server Members Intent" in the Developer Portal ' +
         '(your application -> Bot -> Privileged Gateway Intents) and restart.',
     );
+  } else if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ETIMEDOUT'].includes((error as { code?: string }).code ?? '')) {
+    console.error(`Could not reach Discord (${(error as { code: string }).code}). Check the host's network/DNS; the bot will exit so your supervisor can restart it.`);
   } else if (/token/i.test(message) && /invalid/i.test(message)) {
     console.error('Discord rejected the bot token. Reset it in the Developer Portal and update DISCORD_TOKEN.');
   } else {
