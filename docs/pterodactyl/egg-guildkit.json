@@ -1,0 +1,112 @@
+{
+  "_comment": "Pterodactyl egg for guildkit. Import via Admin -> Nests -> Import Egg.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-01T00:00:00+00:00",
+  "name": "guildkit",
+  "author": "guildkit@users.noreply.github.com",
+  "description": "Self-hosted Discord utility bot: moderation with case logs, welcome image cards, button/reaction roles, polls and reminders.",
+  "features": null,
+  "docker_images": {
+    "Node.js 24": "ghcr.io/parkervcp/yolks:nodejs_24"
+  },
+  "file_denylist": [],
+  "startup": "node dist/index.js",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"Logged in as \"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\n# guildkit install script: downloads the latest release and installs production dependencies.\nset -euo pipefail\napt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null\nmkdir -p /mnt/server && cd /mnt/server\necho \"Downloading guildkit from https://github.com/${GITHUB_REPO}/releases (${RELEASE_VERSION})\"\nif [ \"${RELEASE_VERSION}\" = \"latest\" ]; then\n  URL=\"https://github.com/${GITHUB_REPO}/releases/latest/download/guildkit.tar.gz\"\nelse\n  URL=\"https://github.com/${GITHUB_REPO}/releases/download/${RELEASE_VERSION}/guildkit-${RELEASE_VERSION}.tar.gz\"\nfi\ncurl -fsSL \"$URL\" | tar -xz --strip-components=1\nnpm ci --omit=dev --no-audit --no-fund\nmkdir -p data\necho \"guildkit installed. Fill in the variables on the Startup tab, then start the server.\"\n",
+      "container": "node:24-bookworm-slim",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Bot Token",
+      "description": "Developer Portal -> your application -> Bot -> Reset Token.",
+      "env_variable": "DISCORD_TOKEN",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|min:50",
+      "field_type": "text"
+    },
+    {
+      "name": "Application ID",
+      "description": "Developer Portal -> General Information -> Application ID.",
+      "env_variable": "DISCORD_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|regex:/^\\d{17,20}$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild ID (optional)",
+      "description": "Register commands to one server only for instant updates. Leave empty for global commands.",
+      "env_variable": "DISCORD_GUILD_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|regex:/^\\d{17,20}$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Register Commands On Start",
+      "description": "Register slash commands every time the bot starts. Keep true on panels without a shell.",
+      "env_variable": "REGISTER_COMMANDS_ON_START",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Database Path",
+      "description": "SQLite database file, relative to the server folder.",
+      "env_variable": "DATABASE_PATH",
+      "default_value": "./data/guildkit.db",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:200",
+      "field_type": "text"
+    },
+    {
+      "name": "Log Level",
+      "description": "debug, info, warn or error.",
+      "env_variable": "LOG_LEVEL",
+      "default_value": "info",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:debug,info,warn,error",
+      "field_type": "text"
+    },
+    {
+      "name": "GitHub Repository",
+      "description": "Where the installer downloads releases from.",
+      "env_variable": "GITHUB_REPO",
+      "default_value": "OWNER/guildkit",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Release Version",
+      "description": "Release tag to install (e.g. v1.0.0) or latest. Reinstall the server to update.",
+      "env_variable": "RELEASE_VERSION",
+      "default_value": "latest",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:20",
+      "field_type": "text"
+    }
+  ]
+}
