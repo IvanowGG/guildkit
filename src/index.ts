@@ -62,6 +62,16 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error('Fatal error during startup:', error);
+  const message = error instanceof Error ? error.message : String(error);
+  if (/disallowed intents/i.test(message)) {
+    console.error(
+      'Discord rejected the gateway intents. Enable "Server Members Intent" in the Developer Portal ' +
+        '(your application -> Bot -> Privileged Gateway Intents) and restart.',
+    );
+  } else if (/token/i.test(message) && /invalid/i.test(message)) {
+    console.error('Discord rejected the bot token. Reset it in the Developer Portal and update DISCORD_TOKEN.');
+  } else {
+    console.error('Fatal error during startup:', error);
+  }
   process.exit(1);
 });
