@@ -72,15 +72,23 @@ export function makeMember(init: FakeMemberInit) {
 export type FakeMember = ReturnType<typeof makeMember>;
 
 export function makeTextChannel(id: string) {
-  return {
+  const channel = {
     id,
     isTextBased: () => true,
-    send: vi.fn(async (payload: unknown) => ({ id: `msg-in-${id}`, payload, react: vi.fn(async (..._args: any[]) => ({})) })),
-    messages: { fetch: vi.fn() },
+    send: vi.fn(async (payload: unknown) => ({ id: `msg-in-${id}`, payload })),
+    message: {
+      id: `msg-in-${id}`,
+      edit: vi.fn(async (..._args: any[]) => ({})),
+      react: vi.fn(async (..._args: any[]) => ({})),
+      delete: vi.fn(async (..._args: any[]) => ({})),
+    },
+    messages: { fetch: vi.fn() as any },
   };
+  channel.messages.fetch = vi.fn(async () => channel.message);
+  return channel;
 }
 
-export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember; channels?: ReturnType<typeof makeTextChannel>[]; roles?: Record<string, { id: string; position: number; managed?: boolean; name?: string }> }) {
+export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember; members?: FakeMember[]; channels?: ReturnType<typeof makeTextChannel>[]; roles?: Record<string, { id: string; position: number; managed?: boolean; name?: string }> }) {
   const channels = new Map((init.channels ?? []).map((c) => [c.id, c]));
   const roles = new Map(Object.entries(init.roles ?? {}));
   return {
@@ -88,7 +96,15 @@ export function makeGuild(init: { id?: string; ownerId?: string; me: FakeMember;
     name: 'Test Guild',
     ownerId: init.ownerId ?? '900000000000000009',
     memberCount: 42,
-    members: { me: init.me, ban: vi.fn(async (..._args: any[]) => ({})) },
+    members: {
+      me: init.me,
+      ban: vi.fn(async (..._args: any[]) => ({})),
+      fetch: vi.fn(async (id: string) => {
+        const found = (init.members ?? []).find((m) => m.id === id);
+        if (!found) throw new Error('Unknown Member');
+        return found;
+      }),
+    },
     channels: { fetch: vi.fn(async (id: string) => channels.get(id) ?? null) },
     roles: { cache: { get: (id: string) => roles.get(id) }, fetch: vi.fn(async (id: string) => roles.get(id) ?? null) },
   };
