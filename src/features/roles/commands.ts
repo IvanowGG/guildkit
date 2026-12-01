@@ -16,6 +16,11 @@ import type { RoleEntry, RolePanel } from './panels.js';
 
 const CUSTOM_EMOJI = /^<a?:(\w{2,32}):(\d{17,20})>$/;
 
+/** Discord is inconsistent about variation selectors (❤ vs ❤️), so compare without them. */
+export function emojiKey(name: string): string {
+  return name.replace(/\uFE0F/g, '');
+}
+
 /**
  * Turn user input into the key we store and compare against reaction events:
  * custom emoji -> its ID, unicode emoji -> the emoji itself. Returns null for plain text.
@@ -24,8 +29,8 @@ export function parseEmoji(input: string): { key: string; display: string } | nu
   const text = input.trim();
   const custom = CUSTOM_EMOJI.exec(text);
   if (custom) return { key: custom[2]!, display: text };
-  if (/^\p{Extended_Pictographic}/u.test(text) || /^\p{Regional_Indicator}{2}$/u.test(text) || /^[0-9#*]️?⃣$/u.test(text)) {
-    return { key: text, display: text };
+  if (/^\p{Extended_Pictographic}/u.test(text) || /^\p{Regional_Indicator}{2}$/u.test(text) || /^[0-9#*]\uFE0F?\u20E3$/u.test(text)) {
+    return { key: emojiKey(text), display: text };
   }
   return null;
 }
@@ -287,7 +292,7 @@ export interface ReactionEvent {
 /** Add/remove the mapped role for a reaction on a panel message. Returns what happened, for logs/tests. */
 export async function applyReactionRole(event: ReactionEvent, added: boolean, ctx: BotContext): Promise<'added' | 'removed' | 'ignored'> {
   if (event.isBot || !event.guild) return 'ignored';
-  const key = event.emoji.id ?? event.emoji.name;
+  const key = event.emoji.id ?? (event.emoji.name ? emojiKey(event.emoji.name) : null);
   if (!key) return 'ignored';
   const entry = ctx.panels.reactionEntry(event.messageId, key);
   if (!entry) return 'ignored';

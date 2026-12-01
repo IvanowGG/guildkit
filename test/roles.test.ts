@@ -22,7 +22,9 @@ const BOOSTER = { id: '700000000000000074', position: 2, managed: true, name: 'S
 describe('parseEmoji', () => {
   it('accepts unicode and custom emoji', () => {
     expect(parseEmoji('🎮')).toEqual({ key: '🎮', display: '🎮' });
-    expect(parseEmoji(' ❤️ ')).toEqual({ key: '❤️', display: '❤️' });
+    expect(parseEmoji(' \u2764\uFE0F ')).toEqual({ key: '\u2764', display: '\u2764\uFE0F' });
+    expect(parseEmoji('1\uFE0F\u20E3')?.display).toBe('1\uFE0F\u20E3');
+    expect(parseEmoji('\u{1F1E7}\u{1F1EC}')).not.toBeNull(); // flag
     expect(parseEmoji('<:pepe:123456789012345678>')).toEqual({ key: '123456789012345678', display: '<:pepe:123456789012345678>' });
     expect(parseEmoji('<a:dance:123456789012345678>')?.key).toBe('123456789012345678');
   });
@@ -186,5 +188,16 @@ describe('reaction roles', () => {
     expect(await applyReactionRole({ ...event, isBot: true }, true, env.ctx)).toBe('ignored');
     expect(await applyReactionRole({ ...event, emoji: { id: null, name: '🍕' } }, true, env.ctx)).toBe('ignored');
     expect(await applyReactionRole({ ...event, messageId: 'other' }, true, env.ctx)).toBe('ignored');
+  });
+
+  it('matches emoji with and without the variation selector', async () => {
+    const env = makeContext();
+    const me = makeMember({ id: 'bot', position: 50, permissions: [ManageRoles] });
+    const member = makeMember({ id: 'member' });
+    const guild = makeGuild({ me, members: [member], roles: { [ARTISTS.id]: ARTISTS } });
+    const panel = env.ctx.panels.createPanel({ guildId: guild.id, channelId: 'c', messageId: 'panel-msg', title: 'Roles', description: null });
+    env.ctx.panels.addEntry({ panelId: panel.id, kind: 'reaction', roleId: ARTISTS.id, label: 'Artists', emoji: parseEmoji('\u2764\uFE0F')!.key });
+    const event = { messageId: 'panel-msg', emoji: { id: null, name: '\u2764' }, userId: 'member', isBot: false, guild: asAny(guild) };
+    expect(await applyReactionRole(event, true, env.ctx)).toBe('added');
   });
 });
