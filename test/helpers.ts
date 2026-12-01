@@ -133,6 +133,8 @@ export function makeCommandInteraction(init: InteractionInit) {
     if (req && value === null) throw new Error(`missing required option ${name}`);
     return value;
   };
+  // Real GuildMembers know their guild.
+  (init.member as FakeMember & { guild?: FakeGuild }).guild = init.guild;
   const interaction = {
     guild: init.guild,
     guildId: init.guild.id,
