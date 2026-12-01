@@ -136,7 +136,8 @@ describe('moderation commands', () => {
     expect(logChannel.send).toHaveBeenCalledOnce();
     const logged = (logChannel.send.mock.calls[0]![0] as any).embeds[0].data;
     expect(logged.title).toContain('Case #1');
-    expect(replyText(interaction.reply)).toContain('Active warnings: **1**');
+    expect(interaction.deferReply).toHaveBeenCalledOnce();
+    expect(replyText(interaction.editReply)).toContain('Active warnings: **1**');
   });
 
   it('numbers cases sequentially per guild', async () => {
@@ -153,6 +154,7 @@ describe('moderation commands', () => {
     expect(target.kick).not.toHaveBeenCalled();
     expect(env.ctx.cases.forTarget(guild.id, target.id)).toHaveLength(0);
     expect(replyText(interaction.reply)).toContain('equal to or above yours');
+    expect(interaction.deferReply).not.toHaveBeenCalled();
     expect((interaction.reply.mock.calls[0]![0] as any).flags).toBeDefined();
   });
 
@@ -180,13 +182,13 @@ describe('moderation commands', () => {
     target.kick.mockRejectedValueOnce(new Error('Missing Permissions'));
     const interaction = await run(kickCommand);
     expect(env.ctx.cases.forTarget(guild.id, target.id)).toHaveLength(0);
-    expect(replyText(interaction.reply)).toContain('Discord rejected the kick');
+    expect(replyText(interaction.editReply)).toContain('Discord rejected the kick');
   });
 
   it('still succeeds when the member has DMs closed', async () => {
     target.user.send.mockRejectedValueOnce(new Error('Cannot send messages to this user'));
     const interaction = await run(warnCommand);
-    expect(replyText(interaction.reply)).toContain('Could not DM');
+    expect(replyText(interaction.editReply)).toContain('Could not DM');
   });
 
   it('/warnings list shows history and /warnings clear clears only warnings', async () => {

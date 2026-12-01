@@ -111,6 +111,8 @@ export async function moderate(
     return null;
   }
 
+  // DM + action + mod log can take longer than Discord's 3-second reply window.
+  await interaction.deferReply();
   const auditReason = `${interaction.user.tag}: ${reason}`.slice(0, 512);
 
   // DM before kicking/banning: afterwards we may no longer share a server with them.
@@ -124,7 +126,7 @@ export async function moderate(
     }
   } catch (error) {
     ctx.logger.error(`Failed to ${action} ${user.id} in ${guild.id}`, error);
-    await interaction.reply(errorReply(`Discord rejected the ${action}. Check my permissions and role position.`));
+    await interaction.editReply({ embeds: errorReply(`Discord rejected the ${action}. Check my permissions and role position.`).embeds });
     return null;
   }
 
@@ -146,7 +148,7 @@ export async function moderate(
   if (options.durationMs) lines.push(`Until ${timestamp(ctx.now() + options.durationMs, 'f')}`);
   if (action === 'warn') lines.push(`Active warnings: **${ctx.cases.activeWarningCount(guild.id, user.id)}**`);
   if (!dmSent) lines.push('-# Could not DM the member (DMs closed).');
-  await interaction.reply({
+  await interaction.editReply({
     embeds: [new EmbedBuilder().setColor(ACTION_STYLE[action].color).setDescription(`${ACTION_STYLE[action].emoji} ${lines.join('\n')}`)],
   });
   return modCase;
